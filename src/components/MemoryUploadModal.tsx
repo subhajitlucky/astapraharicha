@@ -94,9 +94,9 @@ export default function MemoryUploadModal({
       setTimeout(() => {
         handleClose();
       }, 3000);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Upload error:', err);
-      setError(err.message || 'Failed to upload. Please try again.');
+      setError((err instanceof Error && err.message) || 'Failed to upload. Please try again.');
       setStep('error');
     }
   };

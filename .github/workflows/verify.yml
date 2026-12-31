@@ -1,0 +1,24 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_FIREBASE_DATABASE_URL: https://demo-local-default-rtdb.firebaseio.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-local
+      NEXT_PUBLIC_FIREBASE_API_KEY: demo-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
+          npm run build

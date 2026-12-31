@@ -134,9 +134,9 @@ export async function uploadMemoryImage(
     
     imageUrl = result.url;
     console.log('Got URL:', imageUrl);
-  } catch (uploadError: any) {
+  } catch (uploadError) {
     console.error('Cloudinary upload error:', uploadError);
-    throw new Error(`Upload failed: ${uploadError.message || 'Unknown error'}`);
+    throw new Error(`Upload failed: ${(uploadError instanceof Error && uploadError.message) || 'Unknown error'}`);
   }
   
   // Save to Firebase Realtime Database (FREE!)
@@ -165,9 +165,9 @@ export async function uploadMemoryImage(
       id: newMemoryRef.key || undefined,
       ...memoryData,
     };
-  } catch (dbError: any) {
+  } catch (dbError) {
     console.error('Database save error:', dbError);
-    throw new Error(`Failed to save memory data: ${dbError.message || 'Database error'}`);
+    throw new Error(`Failed to save memory data: ${(dbError instanceof Error && dbError.message) || 'Database error'}`);
   }
 }
 

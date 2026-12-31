@@ -19,7 +19,8 @@ export default function UserMemoryGallery({
   accentColor,
 }: UserMemoryGalleryProps) {
   const [memories, setMemories] = useState<UserMemory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedPrahar, setLoadedPrahar] = useState<number | null>(null);
+  const isLoading = loadedPrahar !== praharNumber;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState<UserMemory | null>(null);
   
@@ -28,18 +29,16 @@ export default function UserMemoryGallery({
 
   // Subscribe to real-time updates
   useEffect(() => {
-    setIsLoading(true);
-    
     const unsubscribe = subscribeToMemories(praharNumber, (newMemories) => {
       setMemories(newMemories);
-      setIsLoading(false);
+      setLoadedPrahar(praharNumber);
     });
 
     return () => unsubscribe();
   }, [praharNumber]);
 
-  const formatDate = (timestamp: any) => {
-    const date = timestamp?.toDate?.() || new Date(timestamp);
+  const formatDate = (timestamp: UserMemory["uploadedAt"]) => {
+    const date = new Date(timestamp);
     return date.toLocaleString('en-IN', {
       day: 'numeric',
       month: 'short',
@@ -55,7 +54,7 @@ export default function UserMemoryGallery({
         <h3 className="text-lg font-semibold text-white flex items-center gap-2">
           <Camera className="w-5 h-5" style={{ color: accentColor }} />
           Community Memories
-          {memories.length > 0 && (
+          {!isLoading && memories.length > 0 && (
             <span className="text-sm text-white/50">({memories.length})</span>
           )}
         </h3>

@@ -182,7 +182,7 @@ function BroadcastStudioInner({ onEnd }: { onEnd?: () => void }) {
               <Video className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
             </motion.div>
             <p className="text-amber-200 text-sm sm:text-lg font-medium mb-1 text-center">Ready to Broadcast</p>
-            <p className="text-amber-200/60 text-xs sm:text-sm text-center">Click "GO LIVE" to start</p>
+            <p className="text-amber-200/60 text-xs sm:text-sm text-center">Click &quot;GO LIVE&quot; to start</p>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePrahariStore } from "@/store/prahariStore";
 
@@ -80,9 +80,11 @@ export default function VillageStories() {
   const relevantStories = dummyStories.filter(s => s.prahariId === currentPrahari.id);
 
   // Expose open function for mobile toolbar
-  if (typeof window !== 'undefined') {
-    (window as Window & { openVillageStories?: () => void }).openVillageStories = () => setIsMobileOpen(true);
-  }
+  useEffect(() => {
+    const toolbar = window as Window & { openVillageStories?: () => void };
+    toolbar.openVillageStories = () => setIsMobileOpen(true);
+    return () => { delete toolbar.openVillageStories; };
+  }, []);
 
   if (relevantStories.length === 0) return null;
 

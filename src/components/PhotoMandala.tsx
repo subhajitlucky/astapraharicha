@@ -105,9 +105,11 @@ export default function PhotoMandala() {
   };
 
   // Expose open function for mobile toolbar
-  if (typeof window !== 'undefined') {
-    (window as Window & { openPhotoMandala?: () => void }).openPhotoMandala = () => setIsOpen(true);
-  }
+  useEffect(() => {
+    const toolbar = window as Window & { openPhotoMandala?: () => void };
+    toolbar.openPhotoMandala = () => setIsOpen(true);
+    return () => { delete toolbar.openPhotoMandala; };
+  }, []);
 
   return (
     <>
@@ -278,7 +280,7 @@ export default function PhotoMandala() {
                         </div>
                         {photo.caption && (
                           <p className="text-white/70 text-sm line-clamp-2">
-                            "{photo.caption}"
+                            &quot;{photo.caption}&quot;
                           </p>
                         )}
                       </div>
@@ -380,7 +382,7 @@ export default function PhotoMandala() {
 
                       {selectedPhoto.caption && (
                         <p className="text-white/80 text-lg mb-4 italic">
-                          "{selectedPhoto.caption}"
+                          &quot;{selectedPhoto.caption}&quot;
                         </p>
                       )}
 

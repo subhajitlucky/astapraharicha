@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { Check, X, Clock, User, Image as ImageIcon, Lock, Eye, EyeOff, ChevronDown, Home } from 'lucide-react';
+import { Check, X, Clock, User, Image as ImageIcon, Lock, Eye, EyeOff, Home } from 'lucide-react';
 import { 
   UserMemory, 
   getPendingMemories, 
@@ -40,13 +40,14 @@ export default function AdminPage() {
   // Check localStorage for previous auth
   useEffect(() => {
     const savedAuth = localStorage.getItem('admin_authenticated');
-    if (savedAuth === 'true') {
-      setIsAuthenticated(true);
-    }
+    const frame = requestAnimationFrame(() => {
+      if (savedAuth === 'true') setIsAuthenticated(true);
+    });
     
     // Show cursor on admin page
     document.body.classList.add('show-cursor');
     return () => {
+      cancelAnimationFrame(frame);
       document.body.classList.remove('show-cursor');
     };
   }, []);
@@ -68,7 +69,7 @@ export default function AdminPage() {
   };
 
   // Fetch pending memories
-  const fetchMemories = async () => {
+  const fetchMemories = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await getPendingMemories();
@@ -81,13 +82,14 @@ export default function AdminPage() {
       console.error('Error fetching memories:', err);
     }
     setIsLoading(false);
-  };
+  }, [selectedPrahar]);
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchMemories();
+      const frame = requestAnimationFrame(() => void fetchMemories());
+      return () => cancelAnimationFrame(frame);
     }
-  }, [isAuthenticated, selectedPrahar]);
+  }, [isAuthenticated, fetchMemories]);
 
   const handleApprove = async (memory: UserMemory) => {
     if (!memory.id) return;
@@ -113,8 +115,8 @@ export default function AdminPage() {
     setActionLoading(null);
   };
 
-  const formatDate = (timestamp: any) => {
-    const date = timestamp?.toDate?.() || new Date(timestamp);
+  const formatDate = (timestamp: UserMemory["uploadedAt"]) => {
+    const date = new Date(timestamp);
     return date.toLocaleString('en-IN', {
       day: 'numeric',
       month: 'short',

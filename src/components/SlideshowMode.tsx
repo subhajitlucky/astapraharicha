@@ -16,9 +16,11 @@ export default function SlideshowMode() {
   };
 
   // Expose start function for mobile toolbar
-  if (typeof window !== 'undefined') {
-    (window as Window & { startSlideshow?: () => void }).startSlideshow = handleStart;
-  }
+  useEffect(() => {
+    const toolbar = window as Window & { startSlideshow?: () => void };
+    toolbar.startSlideshow = handleStart;
+    return () => { delete toolbar.startSlideshow; };
+  }, []);
   
   useEffect(() => {
     if (!isActive || shuffledMemories.length === 0) return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence, useScroll } from "framer-motion";
 import { usePrahariStore, type Prahari } from "@/store/prahariStore";
 import { memories, years, type Memory } from "@/data/memories";
@@ -22,9 +22,11 @@ export default function TempleCorridor() {
   }, [currentPrahari.id, filterYear]);
 
   // Expose open function for mobile toolbar
-  if (typeof window !== 'undefined') {
-    (window as Window & { openTempleCorridor?: () => void }).openTempleCorridor = () => setIsOpen(true);
-  }
+  useEffect(() => {
+    const toolbar = window as Window & { openTempleCorridor?: () => void };
+    toolbar.openTempleCorridor = () => setIsOpen(true);
+    return () => { delete toolbar.openTempleCorridor; };
+  }, []);
 
   return (
     <>
